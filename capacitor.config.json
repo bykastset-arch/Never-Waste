@@ -1,0 +1,12 @@
+{
+  "appId": "com.neverwaste.app",
+  "appName": "Never Waste",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#07110D"
+  }
+}
