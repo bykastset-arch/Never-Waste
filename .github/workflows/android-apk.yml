@@ -20,20 +20,6 @@ jobs:
           node-version: '24'
           package-manager-cache: false
 
-      - name: Setup Java 21 (Temurin)
-        uses: actions/setup-java@v5
-        with:
-          distribution: 'temurin'
-          java-version: '21'
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK 37 platform and build-tools
-        run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager "platforms;android-37" "build-tools;37.0.0" "platform-tools"
-
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
@@ -70,6 +56,35 @@ jobs:
             }
             fs.writeFileSync(p, xml, "utf8");
           ' "$MANIFEST"
+
+      - name: Setup Java 21 (Temurin)
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Accept SDK licenses & ensure required platform
+        shell: bash
+        run: |
+          set +e +o pipefail
+          SDK_VER=$(grep -oE 'compileSdkVersion\s*=\s*[0-9]+' android/variables.gradle | grep -oE '[0-9]+' | head -n1)
+          SDK_VER=${SDK_VER:-37}
+          echo "Detected compileSdkVersion: $SDK_VER"
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          set -e
+          sdkmanager "platform-tools" "platforms;android-${SDK_VER}" || {
+            echo "Failed to install platforms;android-${SDK_VER}, available platforms:"
+            sdkmanager --list | grep -E "platforms;android-" || true
+            exit 1
+          }
+          BT=$(sdkmanager --list 2>/dev/null | grep -oE "build-tools;${SDK_VER}\.[0-9.]+" | sort -V | tail -n1)
+          if [ -n "$BT" ]; then
+            echo "Installing $BT"
+            sdkmanager "$BT"
+          fi
 
       - name: Build Debug APK
         working-directory: android
