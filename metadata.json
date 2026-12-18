@@ -1,0 +1,6 @@
+{
+  "name": "Never Waste",
+  "description": "Smart home food inventory tracker, expiration monitor, AI recipe generator, shopping list, and food waste analytics.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
